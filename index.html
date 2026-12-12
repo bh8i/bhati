@@ -25,7 +25,7 @@ h1{margin:0;font-size:clamp(34px,7vw,66px);font-weight:800;line-height:1;letter-
 dialog{width:min(440px,92vw);padding:0;color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--shadow);overflow:visible}dialog::backdrop{background:rgba(21,18,26,.6)}dialog[open]{animation:pop2 .35s cubic-bezier(.3,1.6,.5,1) both}@keyframes pop2{from{transform:scale(.7) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
 .about{position:relative;padding:26px 22px 22px;font-size:16px;line-height:1.5}.about h2{display:inline-block;margin:0 0 16px;font-size:24px;font-weight:800;color:#15121a;background:var(--yellow);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--shadow);padding:6px 14px;transform:rotate(-2deg)}.about p{margin:0 0 12px}.about .tag{display:inline-block;font-weight:800;font-size:14px;color:#15121a;background:var(--mint);border:2px solid var(--ink);border-radius:999px;padding:1px 10px;margin-right:6px}.about .x{position:absolute;top:-16px;right:-12px;width:40px;height:40px;border-radius:50%;cursor:pointer;font:inherit;font-weight:800;font-size:18px;color:#15121a;background:var(--pink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--shadow)}
 .plusBtn{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:8px;vertical-align:middle;font:inherit;font-weight:800;font-size:20px;line-height:1;cursor:pointer;color:#15121a;background:var(--yellow);border:2.5px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--shadow)}
-.addBox{padding:24px 22px;position:relative}.addBox h3{margin:0 0 14px;font-size:22px;font-weight:800;display:inline-block;background:var(--yellow);color:#15121a;border:3px solid var(--ink);border-radius:12px;padding:5px 12px;transform:rotate(-2deg)}.addBox label{display:block;font-weight:800;font-size:13px;margin:10px 0 4px}.addBox input,.addBox select{width:100%;font:inherit;font-weight:700;font-size:15px;padding:11px 12px;border:2.5px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);outline:none}.addBtn{width:100%;margin-top:14px;font:inherit;font-weight:800;font-size:16px;padding:11px;border:3px solid var(--ink);border-radius:12px;background:var(--green);color:#15121a;box-shadow:3px 3px 0 var(--shadow);cursor:pointer}.addBtn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--shadow)}.addMsg{font-weight:800;font-size:14px;min-height:20px;text-align:center;margin-top:10px}.addMsg.err{color:#e11d48}.addMsg.ok{color:#15803d}
+.addBox{padding:24px 22px;position:relative}.addBox h3{margin:0 0 14px;font-size:22px;font-weight:800;display:inline-block;background:var(--yellow);color:#15121a;border:3px solid var(--ink);border-radius:12px;padding:5px 12px;transform:rotate(-2deg)}.addBox label{display:block;font-weight:800;font-size:13px;margin:10px 0 4px}.addBox input,.addBox select,.addBox textarea{width:100%;font:inherit;font-weight:700;font-size:15px;padding:11px 12px;border:2.5px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);outline:none}.addBox textarea{min-height:74px;resize:vertical}.addHint{font-size:13px;line-height:1.4;margin:8px 0}.addBtn{width:100%;margin-top:14px;font:inherit;font-weight:800;font-size:16px;padding:11px;border:3px solid var(--ink);border-radius:12px;background:var(--green);color:#15121a;box-shadow:3px 3px 0 var(--shadow);cursor:pointer}.addBtn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--shadow)}.addMsg{font-weight:800;font-size:14px;min-height:20px;text-align:center;margin-top:10px}.addMsg.err{color:#e11d48}.addMsg.ok{color:#15803d}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.search kbd{display:none}.burst{width:52px;height:52px}.doodles{display:none}}
 </style>
 </head>
@@ -39,15 +39,10 @@ dialog{width:min(440px,92vw);padding:0;color:var(--ink);background:var(--card);b
 <div class="chips" id="chips"></div><p class="count" id="count"></p><nav class="grid" id="grid"></nav><div class="empty" id="empty">No site matches that. Clear the search or pick All.</div>
 </div>
 <dialog id="about"><div class="about"><button class="x" id="aboutClose">✕</button><h2>🥷 About SITEHUB</h2><p><span class="tag">Developer</span>Ghyan Singh Bhati</p><p><span class="tag">Thikana</span>Talanpur</p><p>SITEHUB is my personal collection of handpicked websites, all in one place. It brings together study sites, AI tools, coding help, games, movies, shopping and handy everyday tools. Search for a site or pick a category, and open it in one tap.</p><p><span class="tag">Total sites</span><b id="total"></b><button class="plusBtn" id="plusBtn" type="button">+</button></p></div></dialog>
-<dialog id="addDialog"><div class="addBox"><button class="x" id="addClose" style="position:absolute;top:-16px;right:-12px;width:40px;height:40px;border-radius:50%;cursor:pointer;font:inherit;font-weight:800;font-size:18px;color:#15121a;background:var(--pink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--shadow)">✕</button><h3>➕ Add New Site</h3><label>Site Name</label><input id="addName" placeholder="Jaise - New Site"><label>Site Link</label><input id="addLink" placeholder="https://..."><label>Category</label><select id="addCat"><option>Watch</option><option>Games</option><option>Study</option><option>AI</option><option>Code</option><option>Create</option><option>Apps</option><option>Tools</option><option>Shop</option></select><label>Password</label><input id="addPass" type="password" placeholder="Password daalo"><button class="addBtn" id="addSave">ADD SITE ✅</button><div class="addMsg" id="addMsg"></div></div></dialog>
+<dialog id="addDialog"><div class="addBox"><button class="x" id="addClose" style="position:absolute;top:-16px;right:-12px;width:40px;height:40px;border-radius:50%;cursor:pointer;font:inherit;font-weight:800;font-size:18px;color:#15121a;background:var(--pink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--shadow)">✕</button><h3>➕ Add New Site</h3><label>Site Name</label><input id="addName" placeholder="Jaise - New Site"><label>Site Link</label><input id="addLink" placeholder="https://..."><label>Category</label><select id="addCat"><option>Watch</option><option>Games</option><option>Study</option><option>AI</option><option>Code</option><option>Create</option><option>Apps</option><option>Tools</option><option>Shop</option></select><label>Password</label><input id="addPass" type="password" placeholder="Password daalo"><button class="addBtn" id="addSave">ADD SITE ✅</button><div class="addMsg" id="addMsg"></div><div id="copyArea" hidden><p class="addHint">Neeche ki lines copy karke GitHub mein <code>const SITES</code> ke andar, <code>];</code> se pehle paste karein. Publish karne ke baad sites sab devices par dikhenge.</p><textarea id="siteCode" readonly aria-label="Site code to copy"></textarea><button class="addBtn" id="copyCode" type="button">COPY CODE 📋</button></div></div></dialog>
 <script>
 // ===== SETTINGS =====
 const SITE_PASSWORD = "123";
-const GITHUB_OWNER = "bh8i";
-const GITHUB_REPO = "bh8i.github.io";
-const GITHUB_FILE = "index.html";
-const GITHUB_BRANCH = "bhati";
-const GITHUB_TOKEN = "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";
 const COLORS={Watch:"var(--red)",Games:"var(--green)",Study:"var(--blue)",AI:"var(--lilac)",Code:"var(--mint)",Create:"var(--orange)",Apps:"var(--sky)",Tools:"var(--yellow)",Shop:"var(--pink)"};
 const SITES=[
 ["Rolexcoderz","https://www.rolexcoderz.in/","Study"],
@@ -105,6 +100,14 @@ const SITES=[
 ["link directory","https://yarrlists.net/","Watch"],
 ["linkshortner","https://is.gd/","Tools"]
 ];
+const SAVED_SITES_KEY="bhati-extra-sites";
+const DEFAULT_SITE_COUNT=SITES.length;
+try{
+  const saved=JSON.parse(localStorage.getItem(SAVED_SITES_KEY)||"[]");
+  if(Array.isArray(saved))saved.forEach(site=>{
+    if(Array.isArray(site)&&site.length===3&&typeof site[0]==="string"&&typeof site[1]==="string"&&COLORS[site[2]]&&/^https?:\/\//i.test(site[1])&&!SITES.some(s=>s[0]===site[0]&&s[1]===site[1]))SITES.push(site);
+  });
+}catch(e){console.warn("Could not load saved sites from this device.",e)}
 const $=id=>document.getElementById(id);
 const grid=$("grid"),q=$("q"),chips=$("chips"),count=$("count"),empty=$("empty");
 let cat="All";
@@ -115,34 +118,35 @@ function render(){const t=q.value.trim().toLowerCase();let n=0,first=null;[...gr
 q.addEventListener("input",render);
 const about=$("about");$("aboutBtn").onclick=()=>about.showModal();$("aboutClose").onclick=()=>about.close();about.addEventListener("click",e=>{if(e.target===about)about.close()});
 const addDlg=$("addDialog");
-$("plusBtn").onclick=()=>{about.close();$("addMsg").textContent="";$("addMsg").className="addMsg";addDlg.showModal()};
+$("plusBtn").onclick=()=>{about.close();$("addMsg").textContent="";$("addMsg").className="addMsg";$("copyArea").hidden=true;addDlg.showModal()};
 $("addClose").onclick=()=>addDlg.close();addDlg.addEventListener("click",e=>{if(e.target===addDlg)addDlg.close()});
-$("addSave").onclick=async()=>{
+$("addSave").onclick=()=>{
   const name=$("addName").value.trim(),link=$("addLink").value.trim(),cat2=$("addCat").value,pass=$("addPass").value;
   const msg=$("addMsg");
   if(pass!==SITE_PASSWORD){msg.textContent="Galat Password, Wapas Se Dalo";msg.className="addMsg err";return}
   if(!name||!link){msg.textContent="Name aur Link dono bharo";msg.className="addMsg err";return}
-  let finalLink=link;if(!/^https?:\/\//i.test(finalLink))finalLink="https://"+finalLink;
-  SITES.push([name,finalLink,cat2]);buildTiles();buildChips();render();
-  msg.textContent="Site add ho gayi! GitHub me save ho rahi hai...";msg.className="addMsg ok";
+  let finalLink=/^https?:\/\//i.test(link)?link:"https://"+link;
   try{
-    if(GITHUB_TOKEN && GITHUB_TOKEN!=="PASTE_YAHAN_APNA_NAYA_TOKEN"){
-      const api=`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_FILE}?ref=${GITHUB_BRANCH}`;
-      const getRes=await fetch(api,{headers:{Authorization:"Bearer "+GITHUB_TOKEN,Accept:"application/vnd.github+json"}});
-      const getData=await getRes.json();
-      let html=atob(getData.content.replace(/\n/g,""));
-      const lastIdx=html.lastIndexOf("\n];");
-      if(lastIdx!==-1){
-        const before=html.slice(0,lastIdx);
-        const after=html.slice(lastIdx);
-        let b=before.trimEnd(); if(!b.endsWith(",")) b+=",";
-        html=b+"\n"+`  ["${name}","${finalLink}","${cat2}"]`+after;
-      }
-      await fetch(api,{method:"PUT",headers:{Authorization:"Bearer "+GITHUB_TOKEN,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify({message:"Add site: "+name,content:btoa(unescape(encodeURIComponent(html))),sha:getData.sha,branch:GITHUB_BRANCH})});
-      msg.textContent="Site add ho gayi aur GitHub me bhi save ho gayi ✅";
-    } else { msg.textContent="Site add ho gayi ✅ (GitHub me save ke liye NAYA token daalo)"; }
-  }catch(e){ msg.textContent="Site add ho gayi ✅ (GitHub save fail - token check karo)"; }
-  setTimeout(()=>{addDlg.close();$("addName").value="";$("addLink").value="";$("addPass").value=""},1500);
+    const parsed=new URL(finalLink);
+    if(!["http:","https:"].includes(parsed.protocol))throw new Error("Invalid URL protocol");
+    finalLink=parsed.href;
+  }catch(e){msg.textContent="Sahi website link daalo, jaise https://example.com";msg.className="addMsg err";return}
+  if(SITES.some(site=>site[0].toLowerCase()===name.toLowerCase()||site[1]===finalLink)){msg.textContent="Yeh site pehle se list mein hai";msg.className="addMsg err";return}
+  const site=[name,finalLink,cat2];
+  SITES.push(site);buildTiles();buildChips();render();
+  let savedOnDevice=true;
+  try{localStorage.setItem(SAVED_SITES_KEY,JSON.stringify(SITES.slice(DEFAULT_SITE_COUNT)))}
+  catch(e){savedOnDevice=false;console.warn("Could not save this site on this device.",e)}
+  $("siteCode").value=SITES.slice(DEFAULT_SITE_COUNT).map(item=>"  "+JSON.stringify(item)+",").join("\n");
+  $("copyArea").hidden=false;
+  msg.textContent=savedOnDevice?"Site is device par add aur save ho gayi. Sab devices ke liye neeche wala code GitHub mein paste karein.":"Site abhi add hui, lekin browser storage unavailable hai. Code copy karke GitHub mein paste karein.";
+  msg.className="addMsg ok";
+  $("addName").value="";$("addLink").value="";$("addPass").value="";
+};
+$("copyCode").onclick=async()=>{
+  const code=$("siteCode"),msg=$("addMsg");
+  try{await navigator.clipboard.writeText(code.value);msg.textContent="Code copied! GitHub ke index.html mein SITES list ke andar paste karke commit karein.";msg.className="addMsg ok"}
+  catch(e){code.focus();code.select();msg.textContent="Code select kar diya hai—Copy karein, phir GitHub ke index.html mein SITES list ke andar paste karein.";msg.className="addMsg"}
 };
 q.addEventListener("keydown",e=>{if(e.key==="Enter"){const f=grid.querySelector(".tile.first");if(f)window.open(f.href,"_blank","noopener")}if(e.key==="Escape"){q.value="";render();q.blur()}});
 document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==q){e.preventDefault();q.focus()}});
