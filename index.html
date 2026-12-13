@@ -6,6 +6,7 @@
 <title>BHATI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <style>
 :root{--bg:#e9e2ff;--ink:#15121a;--card:#fff;--shadow:#15121a;--dot:rgba(21,18,26,.22);--yellow:#ffd93d;--pink:#ff6b9d;--blue:#5aa2ff;--green:#5fd68a;--orange:#ff9f45;--lilac:#b79cff;--mint:#4fe0d0;--red:#ff6b5e;--sky:#8fd3ff}
 :root[data-theme="dark"]{--bg:#171329;--ink:#f4f0ff;--card:#241e3d;--shadow:#000;--dot:rgba(244,240,255,.14)}
@@ -38,117 +39,33 @@ dialog{width:min(440px,92vw);padding:0;color:var(--ink);background:var(--card);b
 <label class="search"><span>🔍</span><input id="q" type="search" placeholder="Search sites, e.g. movies, AI, games" autocomplete="off"><kbd>/</kbd></label>
 <div class="chips" id="chips"></div><p class="count" id="count"></p><nav class="grid" id="grid"></nav><div class="empty" id="empty">No site matches that. Clear the search or pick All.</div>
 </div>
-<dialog id="about"><div class="about"><button class="x" id="aboutClose">✕</button><h2>🥷 About SITEHUB</h2><p><span class="tag">Developer</span>Ghyan Singh Bhati</p><p><span class="tag">Thikana</span>Talanpur</p><p>SITEHUB is my personal collection of handpicked websites, all in one place. It brings together study sites, AI tools, coding help, games, movies, shopping and handy everyday tools. Search for a site or pick a category, and open it in one tap.</p><p><span class="tag">Total sites</span><b id="total"></b><button class="plusBtn" id="plusBtn" type="button">+</button></p></div></dialog>
+<dialog id="about"><div class="about"><button class="x" id="aboutClose">✕</button><h2>🥷 About SITEHUB</h2><p><span class="tag">Developer</span>Ghyan Singh Bhati</p><p><span class="tag">Thikana</span>Talanpur</p><p>SITEHUB is my personal collection of handpicked websites, all in one place. It brings together study sites, AI tools, coding help, games, movies, shopping and handy everyday tools. Search for a site or pick a category, and open it in one tap.</p><p><span class="tag">Total sites</span><b id="total"></b><button class="plusBtn" id="plusBtn" type="button">+</button></p><p id="mqttSt" style="font-size:12px;font-weight:800;opacity:.7"></p></div></dialog>
 <dialog id="addDialog"><div class="addBox"><button class="x" id="addClose" style="position:absolute;top:-16px;right:-12px;width:40px;height:40px;border-radius:50%;cursor:pointer;font:inherit;font-weight:800;font-size:18px;color:#15121a;background:var(--pink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--shadow)">✕</button><h3>➕ Add New Site</h3><label>Site Name</label><input id="addName" placeholder="Jaise - New Site"><label>Site Link</label><input id="addLink" placeholder="https://..."><label>Category</label><select id="addCat"><option>Watch</option><option>Games</option><option>Study</option><option>AI</option><option>Code</option><option>Create</option><option>Apps</option><option>Tools</option><option>Shop</option></select><label>Password</label><input id="addPass" type="password" placeholder="Password daalo"><button class="addBtn" id="addSave">ADD SITE ✅</button><div class="addMsg" id="addMsg"></div></div></dialog>
 <script>
-// ===== SETTINGS =====
-const SITE_PASSWORD = "123";
-const GITHUB_OWNER = "bh8i";
-const GITHUB_REPO = "bh8i.github.io";
-const GITHUB_FILE = "index.html";
-const GITHUB_BRANCH = "main";
-const GITHUB_TOKEN = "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";
+const SITE_PASSWORD="123";
+const MQTT_TOPIC="bhati_sitehub_v1/sites";
 const COLORS={Watch:"var(--red)",Games:"var(--green)",Study:"var(--blue)",AI:"var(--lilac)",Code:"var(--mint)",Create:"var(--orange)",Apps:"var(--sky)",Tools:"var(--yellow)",Shop:"var(--pink)"};
-const SITES=[
-["Rolexcoderz","https://www.rolexcoderz.in/","Study"],
-["Multimovies🎞️","https://m1.multimovies.courses/","Watch"],
-["Filmyfly🎞️","https://filmyfly.haus/","Watch"],
-["Moviesmod🎬","https://modlist.in/","Watch"],
-["Malvida","https://www.malavida.com/en/android/cat/games","Games"],
-["Pc Games🎮","https://gamesleech.com","Games"],
-["App Download Pc💻","https://softwareleech.com","Apps"],
-["Free games🎮","https://www.freegames33.com/","Games"],
-["Poki games🎮","https://poki.com/","Games"],
-["Chatgpt","https://chatgpt.com/","AI"],
-["Physicswala📊","https://rolexcoderz.in/PW/","Study"],
-["Nexttoppers🎓","https://rolexcoderz.in/NT/","Study"],
-["Cricify🏏","https://cricify.org/download/","Watch"],
-["Share file📁","https://file.pizza","Tools"],
-["PW2","https://www.pwjarvis.com/","Study"],
-["FREE AI TOOL","https://www.toolify.ai/","AI"],
-["FREE CHATBOT AI","https://arena.ai","AI"],
-["NotebookLM🗒️","https://notebooklm.google.com/","Study"],
-["LOGO MAKER🎨","https://looka.com","Create"],
-["BASIC WORK TOOLS ⚙️","https://notegpt.io","Tools"],
-["Free ChatBots","https://automatio.ai/","AI"],
-["CODING","https://www.w3schools.com/","Code"],
-["Research","https://archive.org/","Study"],
-["EDITING ASSETS","https://mixkit.co","Create"],
-["Codesolution🖥","https://stackoverflow.com/questions","Code"],
-["ourservice Code editor","https://bh8i.github.io/codeeditor/","Code"],
-["ourservice Lt","https://bh8i.github.io/Lt","Watch"],
-["Capcut free","https://capcutpro.org.in/","Create"],
-["📽✏️VideoEditor","https://editor.flixier.com","Create"],
-["IOT projects","https://www.blueprint.io/community","Code"],
-["🛒Shopping","https://signaturecollection.co.in","Shop"],
-["📺TV","https://tvgarden.world/tv/sports/O4sDVfeWkHAv9g","Watch"],
-["🎙VoiceCloning","https://voicebox.sh","AI"],
-["ALL API","https://github.com/public-apis/public-apis","Code"],
-["📞HIDEID N CALL","https://www.numlookup.com/","Tools"],
-["🔍SEARCH EASY","https://www.dorkgpt.com/","Tools"],
-["👞SHOES","https://thestuffactory.in/","Shop"],
-["AI TOOL DISCOVER","https://www.aixploria.com/en/","AI"],
-["IMAGE PROMPTS","https://www.meigen.ai/","AI"],
-["🎵 ECHO music","https://echomusic.fun/","Watch"],
-["▶️ YOUTUBE PRO","https://leeapk.com/youtube-pro-apk/download/","Watch"],
-["GTA","https://gta.deloskiyt.pl/","Games"],
-["LUCKYPATCHER APK","https://www.luckypatchers.com/lucky-patcher-all-versions/","Apps"],
-["All site unlocked","https://proxyium.com/#google_vignette","Tools"],
-["Matchlive","https://allrounderlive.in/","Watch"],
-["Streamindia","https://streamindia.co.in/dl/","Watch"],
-["Callbomber","https://www.callbomberz.in/","Tools"],
-["FreeCric","https://www.freedekho.live/?m=1","Watch"],
-["Cricket","https://gaiaflix.xyz/#/sports","Watch"],
-["App maker","https://appsgeyser.com/","Tools"],
-["Linki","https://is.gd/Linkapp","Apps"],
-["Sports","https://ppv.st/","Watch"],
-["link directory","https://yarrlists.net/","Watch"],
-["linkshortner","https://is.gd/","Tools"],
-  ["Mail login","https://mailsdrop.com/","Tools"],
-   ["Studybee","https://studybeepro.in/","Study"]
-];
+let DEF=[["Rolexcoderz","https://www.rolexcoderz.in/","Study"],["Multimovies🎞️","https://m1.multimovies.courses/","Watch"],["Filmyfly🎞️","https://filmyfly.haus/","Watch"],["Moviesmod🎬","https://modlist.in/","Watch"],["Malvida","https://www.malavida.com/en/android/cat/games","Games"],["Pc Games🎮","https://gamesleech.com","Games"],["App Download Pc💻","https://softwareleech.com","Apps"],["Free games🎮","https://www.freegames33.com/","Games"],["Poki games🎮","https://poki.com/","Games"],["Chatgpt","https://chatgpt.com/","AI"],["Physicswala📊","https://rolexcoderz.in/PW/","Study"],["Nexttoppers🎓","https://rolexcoderz.in/NT/","Study"],["Cricify🏏","https://cricify.org/download/","Watch"],["Share file📁","https://file.pizza","Tools"],["PW2","https://www.pwjarvis.com/","Study"],["FREE AI TOOL","https://www.toolify.ai/","AI"],["FREE CHATBOT AI","https://arena.ai","AI"],["NotebookLM🗒️","https://notebooklm.google.com/","Study"],["LOGO MAKER🎨","https://looka.com","Create"],["BASIC WORK TOOLS ⚙️","https://notegpt.io","Tools"],["Free ChatBots","https://automatio.ai/","AI"],["CODING","https://www.w3schools.com/","Code"],["Research","https://archive.org/","Study"],["EDITING ASSETS","https://mixkit.co","Create"],["Codesolution🖥","https://stackoverflow.com/questions","Code"],["ourservice Code editor","https://bh8i.github.io/codeeditor/","Code"],["ourservice Lt","https://bh8i.github.io/Lt","Watch"],["Capcut free","https://capcutpro.org.in/","Create"],["📽✏️VideoEditor","https://editor.flixier.com","Create"],["IOT projects","https://www.blueprint.io/community","Code"],["🛒Shopping","https://signaturecollection.co.in","Shop"],["📺TV","https://tvgarden.world/tv/sports/O4sDVfeWkHAv9g","Watch"],["🎙VoiceCloning","https://voicebox.sh","AI"],["ALL API","https://github.com/public-apis/public-apis","Code"],["📞HIDEID N CALL","https://www.numlookup.com/","Tools"],["🔍SEARCH EASY","https://www.dorkgpt.com/","Tools"],["👞SHOES","https://thestuffactory.in/","Shop"],["AI TOOL DISCOVER","https://www.aixploria.com/en/","AI"],["IMAGE PROMPTS","https://www.meigen.ai/","AI"],["🎵 ECHO music","https://echomusic.fun/","Watch"],["▶️ YOUTUBE PRO","https://leeapk.com/youtube-pro-apk/download/","Watch"],["GTA","https://gta.deloskiyt.pl/","Games"],["LUCKYPATCHER APK","https://www.luckypatchers.com/lucky-patcher-all-versions/","Apps"],["All site unlocked","https://proxyium.com/#google_vignette","Tools"],["Matchlive","https://allrounderlive.in/","Watch"],["Streamindia","https://streamindia.co.in/dl/","Watch"],["Callbomber","https://www.callbomberz.in/","Tools"],["FreeCric","https://www.freedekho.live/?m=1","Watch"],["Cricket","https://gaiaflix.xyz/#/sports","Watch"],["App maker","https://appsgeyser.com/","Tools"],["Linki","https://is.gd/Linkapp","Apps"],["Sports","https://ppv.st/","Watch"],["link directory","https://yarrlists.net/","Watch"],["linkshortner","https://is.gd/","Tools"],["Mail login","https://mailsdrop.com/","Tools"],["Studybee","https://studybeepro.in/","Study"]];
+let SITES=DEF.slice();
+try{let s=JSON.parse(localStorage.getItem("bhati_sites")||"[]");if(s.length) SITES=s;}catch(e){}
+function saveLocal(){try{localStorage.setItem("bhati_sites",JSON.stringify(SITES));}catch(e){}}
 const $=id=>document.getElementById(id);
 const grid=$("grid"),q=$("q"),chips=$("chips"),count=$("count"),empty=$("empty");
-let cat="All";
+let cat="All",mqttClient=null,mqttReady=false;
 function host(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}}
-function buildTiles(){grid.innerHTML="";SITES.forEach(([name,url,c],i)=>{const a=document.createElement("a");a.className="tile";a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.style.setProperty("--c",COLORS[c]);a.dataset.cat=c;a.dataset.text=(name+" "+c+" "+host(url)).toLowerCase();const n=document.createElement("span");n.className="no";n.textContent=i+1;const tx=document.createElement("span");tx.className="nm";tx.append(name);const s=document.createElement("small");s.textContent=host(url);tx.append(s);a.append(n,tx);grid.append(a)})}
+function buildTiles(){grid.innerHTML="";SITES.forEach(([name,url,c],i)=>{const a=document.createElement("a");a.className="tile";a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.style.setProperty("--c",COLORS[c]);a.dataset.cat=c;a.dataset.text=(name+" "+c+" "+host(url)).toLowerCase();const n=document.createElement("span");n.className="no";n.textContent=i+1;const tx=document.createElement("span");tx.className="nm";tx.append(name);const s=document.createElement("small");s.textContent=host(url);tx.append(s);a.append(n,tx);let t=null;const del=()=>{if(confirm("Delete karu? - "+name)){let p=prompt("Password daalo");if(p===SITE_PASSWORD){SITES=SITES.filter(x=>x[1]!==url);saveLocal();buildTiles();buildChips();render();publishSites();}else alert("Galat Password")}};a.addEventListener("touchstart",()=>{t=setTimeout(del,800)});a.addEventListener("touchend",()=>clearTimeout(t));a.addEventListener("mousedown",()=>{t=setTimeout(del,800)});a.addEventListener("mouseup",()=>clearTimeout(t));a.addEventListener("mouseleave",()=>clearTimeout(t));grid.append(a)})}
 function buildChips(){chips.innerHTML="";["All",...Object.keys(COLORS)].forEach(c=>{const b=document.createElement("button");const k=c==="All"?SITES.length:SITES.filter(s=>s[2]===c).length;b.className="chip";b.type="button";b.append(c);const i=document.createElement("i");i.textContent=k;b.append(i);if(COLORS[c])b.style.setProperty("--c",COLORS[c]);b.setAttribute("aria-pressed",c===cat);b.onclick=()=>{cat=c;[...chips.children].forEach(x=>x.setAttribute("aria-pressed",x===b));render()};chips.append(b)})}
 function render(){const t=q.value.trim().toLowerCase();let n=0,first=null;[...grid.children].forEach(el=>{const ok=(cat==="All"||el.dataset.cat===cat)&&(!t||el.dataset.text.includes(t));el.hidden=!ok;el.classList.remove("first");if(ok){n++;if(!first)first=el}});if(t&&first)first.classList.add("first");count.textContent=n+(n===1?" site":" sites");empty.classList.toggle("show",n===0);$("total").textContent=SITES.length}
 q.addEventListener("input",render);
 const about=$("about");$("aboutBtn").onclick=()=>about.showModal();$("aboutClose").onclick=()=>about.close();about.addEventListener("click",e=>{if(e.target===about)about.close()});
-const addDlg=$("addDialog");
-$("plusBtn").onclick=()=>{about.close();$("addMsg").textContent="";$("addMsg").className="addMsg";addDlg.showModal()};
-$("addClose").onclick=()=>addDlg.close();addDlg.addEventListener("click",e=>{if(e.target===addDlg)addDlg.close()});
-$("addSave").onclick=async()=>{
-  const name=$("addName").value.trim(),link=$("addLink").value.trim(),cat2=$("addCat").value,pass=$("addPass").value;
-  const msg=$("addMsg");
-  if(pass!==SITE_PASSWORD){msg.textContent="Galat Password, Wapas Se Dalo";msg.className="addMsg err";return}
-  if(!name||!link){msg.textContent="Name aur Link dono bharo";msg.className="addMsg err";return}
-  let finalLink=link;if(!/^https?:\/\//i.test(finalLink))finalLink="https://"+finalLink;
-  SITES.push([name,finalLink,cat2]);buildTiles();buildChips();render();
-  msg.textContent="Site add ho gayi! GitHub me save ho rahi hai...";msg.className="addMsg ok";
-  try{
-    if(GITHUB_TOKEN && GITHUB_TOKEN!=="PASTE_YAHAN_APNA_NAYA_TOKEN"){
-      const api=`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_FILE}?ref=${GITHUB_BRANCH}`;
-      const getRes=await fetch(api,{headers:{Authorization:"Bearer "+GITHUB_TOKEN,Accept:"application/vnd.github+json"}});
-      const getData=await getRes.json();
-      let html=atob(getData.content.replace(/\n/g,""));
-      const lastIdx=html.lastIndexOf("\n];");
-      if(lastIdx!==-1){
-        const before=html.slice(0,lastIdx);
-        const after=html.slice(lastIdx);
-        let b=before.trimEnd(); if(!b.endsWith(",")) b+=",";
-        html=b+"\n"+`  ["${name}","${finalLink}","${cat2}"]`+after;
-      }
-      await fetch(api,{method:"PUT",headers:{Authorization:"Bearer "+GITHUB_TOKEN,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify({message:"Add site: "+name,content:btoa(unescape(encodeURIComponent(html))),sha:getData.sha,branch:GITHUB_BRANCH})});
-      msg.textContent="Site add ho gayi aur GitHub me bhi save ho gayi ✅";
-    } else { msg.textContent="Site add ho gayi ✅ (GitHub me save ke liye NAYA token daalo)"; }
-  }catch(e){ msg.textContent="Site add ho gayi ✅ (GitHub save fail - token check karo)"; }
-  setTimeout(()=>{addDlg.close();$("addName").value="";$("addLink").value="";$("addPass").value=""},1500);
-};
+const addDlg=$("addDialog");$("plusBtn").onclick=()=>{about.close();$("addMsg").textContent="";$("addMsg").className="addMsg";addDlg.showModal()};$("addClose").onclick=()=>addDlg.close();addDlg.addEventListener("click",e=>{if(e.target===addDlg)addDlg.close()});
+function publishSites(){if(!mqttClient||!mqttReady)return;try{mqttClient.publish(MQTT_TOPIC,JSON.stringify({sites:SITES,ts:Date.now()}),{retain:true,qos:1})}catch(e){}}
+function retryPub(n){if(mqttReady){publishSites();}if(n<3) setTimeout(()=>retryPub(n+1),1500);}
+$("addSave").onclick=()=>{const name=$("addName").value.trim(),link=$("addLink").value.trim(),cat2=$("addCat").value,pass=$("addPass").value;const msg=$("addMsg");if(pass!==SITE_PASSWORD){msg.textContent="Galat Password, Wapas Se Dalo";msg.className="addMsg err";return}if(!name||!link){msg.textContent="Name aur Link dono bharo";msg.className="addMsg err";return}let finalLink=link;if(!/^https?:\/\//i.test(finalLink))finalLink="https://"+finalLink;if(SITES.some(s=>s[1]===finalLink)){msg.textContent="Ye pehle se hai";msg.className="addMsg err";return}SITES.push([name,finalLink,cat2]);saveLocal();buildTiles();buildChips();render();retryPub(0);msg.textContent="Site add ho gayi ✅ Save ho gayi, dusre browser me Refresh karke dekho";msg.className="addMsg ok";setTimeout(()=>{addDlg.close();$("addName").value="";$("addLink").value="";$("addPass").value=""},1200)};
 q.addEventListener("keydown",e=>{if(e.key==="Enter"){const f=grid.querySelector(".tile.first");if(f)window.open(f.href,"_blank","noopener")}if(e.key==="Escape"){q.value="";render();q.blur()}});
 document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==q){e.preventDefault();q.focus()}});
 const root=document.documentElement,tb=$("theme");function isDark(){const t=root.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches}function paint(){tb.textContent=isDark()?"🔆":"🌙"}try{const s=localStorage.getItem("hub-theme");if(s)root.dataset.theme=s}catch(e){}tb.onclick=()=>{const next=isDark()?"light":"dark";root.dataset.theme=next;try{localStorage.setItem("hub-theme",next)}catch(e){}paint()};paint();buildTiles();buildChips();render();
+try{mqttClient=mqtt.connect("wss://broker.emqx.io:8084/mqtt");mqttClient.on("connect",()=>{mqttReady=true;if($("mqttSt"))$("mqttSt").textContent="● Online - Chat jaisa connected";mqttClient.subscribe(MQTT_TOPIC);setTimeout(publishSites,1000)});mqttClient.on("message",(t,m)=>{try{let d=JSON.parse(m.toString());if(d&&Array.isArray(d.sites)&&d.sites.length>SITES.length){SITES=d.sites;saveLocal();buildTiles();buildChips();render()}}catch(e){}});mqttClient.on("error",()=>{if($("mqttSt"))$("mqttSt").textContent="● Offline - Phone me save wali list dikh rahi hai"})}catch(e){}
 </script>
 </body>
 </html>
